@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { addToCart, viewCart } from './handlers/cartHandler.js';
+import { checkout, getOrder, cancelOrder } from './handlers/checkoutHandler.js';
 
 function readJson(req) {
   return new Promise((resolve, reject) => {
@@ -25,6 +26,12 @@ export function createServer() {
         result = addToCart(await readJson(req));
       } else if (req.method === 'GET' && url.pathname.startsWith('/cart/')) {
         result = viewCart(url.pathname.split('/')[2]);
+      } else if (req.method === 'POST' && url.pathname === '/checkout') {
+        result = checkout(await readJson(req));
+      } else if (req.method === 'GET' && url.pathname.startsWith('/orders/')) {
+        result = getOrder(url.pathname.split('/')[2]);
+      } else if (req.method === 'POST' && url.pathname.match(/^\/orders\/[^/]+\/cancel$/)) {
+        result = cancelOrder(url.pathname.split('/')[2]);
       } else {
         result = { status: 404, body: { error: 'not found' } };
       }
