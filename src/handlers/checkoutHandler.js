@@ -40,7 +40,10 @@ export function checkout(body) {
   // Loyalty customers get 5% off as well.
   if (customer.loyaltyPoints >= 1000) discount += subtotal * 0.05;
   const shipping = subtotal - discount >= 50 ? 0 : 4.99;
-  const total = subtotal - discount + shipping;
+  // Fix: totals like 97.47999999 were being charged as 9747 cents.
+  subtotal = Math.round(subtotal * 100) / 100;
+  discount = Math.round(discount * 100) / 100;
+  const total = Math.round((subtotal - discount + shipping) * 100) / 100;
 
   for (const line of cart) stockService.reserve(line.isbn, line.quantity);
 
