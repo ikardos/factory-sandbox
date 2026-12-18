@@ -1,0 +1,11 @@
+{
+  "name": "bookshop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny bookshop ordering API",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  }
+}
