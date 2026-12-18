@@ -3,6 +3,7 @@ import stockService from '../services/stockService.js';
 import orderRepository from '../repositories/orderRepository.js';
 import paymentGateway from '../payment/paymentGateway.js';
 import emailer from '../notifications/emailer.js';
+import { config } from '../config.js';
 
 export function checkout(body) {
   const { customerId, cardNumber, address } = body;
@@ -35,7 +36,9 @@ export function checkout(body) {
   });
 
   let discount = 0;
-  if (itemCount >= 5) discount = subtotal * 0.1;
+  if (itemCount >= config.bulkDiscountMinItems) discount = subtotal * config.bulkDiscountRate;
+  // Loyalty customers get 5% off as well.
+  if (customer.loyaltyPoints >= 1000) discount += subtotal * 0.05;
   const shipping = subtotal - discount >= 50 ? 0 : 4.99;
   const total = subtotal - discount + shipping;
 

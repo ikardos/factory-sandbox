@@ -1,6 +1,7 @@
 import { db } from '../db.js';
 import stockService from '../services/stockService.js';
 import { round2 } from '../utils/money.js';
+import { config } from '../config.js';
 
 export function addToCart(body) {
   const { customerId, isbn, quantity } = body;
@@ -32,9 +33,13 @@ export function viewCart(customerId) {
   });
   const subtotal = round2(lines.reduce((sum, l) => sum + l.lineTotal, 0));
 
-  // Bulk discount: 10% off orders of 5+ books.
+  // Bulk discount for big orders, loyalty discount for regulars. They don't stack: best one wins.
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
-  const discount = itemCount >= 5 ? round2(subtotal * 0.1) : 0;
+  const bulk = itemCount >= config.bulkDiscountMinItems ? subtotal * config.bulkDiscountRate : 0;
+  const customer = db.customers[customerId];
+  const loyalty =
+    customer && customer.loyaltyPoints >= config.loyaltyPointsThreshold ? subtotal * config.loyaltyDiscountRate : 0;
+  const discount = round2(Math.max(bulk, loyalty));
 
   return { status: 200, body: { lines, subtotal, discount, total: round2(subtotal - discount) } };
 }
